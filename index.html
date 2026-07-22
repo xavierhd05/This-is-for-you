@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>❤️</title>
+<style>
+  :root{
+    --vino: #6e0f22;
+    --vino-oscuro: #4a0a17;
+    --papel: #fbf3e3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    height:100%;
+    width:100%;
+    overflow:hidden;
+    font-family: 'Georgia', 'Times New Roman', serif;
+  }
+  body{
+    background: radial-gradient(ellipse at center, #2b0a1a 0%, #14060d 70%, #0a0308 100%);
+  }
+
+  .screen{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:1;
+    transition: opacity 1s ease;
+  }
+  .screen.hidden{
+    opacity:0;
+    pointer-events:none;
+  }
+
+  /* ---------- ENVELOPE SCREEN ---------- */
+  #envelope-screen{
+    flex-direction:column;
+    gap:30px;
+  }
+  .hint{
+    color:#e8c9c9;
+    font-size:14px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    opacity:0.7;
+    animation: pulse 2s infinite ease-in-out;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:0.4;}
+    50%{opacity:0.9;}
+  }
+
+  .envelope-wrap{
+    position:relative;
+    width:320px;
+    height:220px;
+    cursor:pointer;
+    perspective:1200px;
+  }
+
+  .envelope-body{
+    position:absolute;
+    inset:0;
+    background: linear-gradient(135deg, #fdf6e9, #f3e3c3);
+    border-radius:4px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,0,0,0.05) inset;
+    z-index:1;
+  }
+
+  .envelope-body::before,
+  .envelope-body::after{
+    content:"";
+    position:absolute;
+    top:0;
+    width:50%;
+    height:100%;
+    background: linear-gradient(120deg, rgba(0,0,0,0.06), transparent 60%);
+  }
+  .envelope-body::before{ left:0; }
+  .envelope-body::after{ right:0; transform:scaleX(-1); }
+
+  .flap-top{
+    position:absolute;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index:5;
+    transform-origin: top center;
+    transition: transform 1.1s cubic-bezier(.6,-0.2,.3,1.3);
+    clip-path: polygon(0 0, 100% 0, 50% 62%);
+    background: linear-gradient(160deg, #eddcb9, #e0c79a);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25) inset;
+  }
+  .envelope-wrap.open .flap-top{
+    transform: rotateX(180deg);
+  }
+
+  .seal{
+    position:absolute;
+    top:52%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:52px;
+    height:52px;
+    background: radial-gradient(circle at 35% 30%, var(--vino), var(--vino-oscuro) 70%);
+    border-radius:50%;
+    z-index:6;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#f3d9d9;
+    font-size:22px;
+    transition: opacity .4s ease, transform .4s ease;
+  }
+  .envelope-wrap.open .seal{
+    opacity:0;
+    transform:translate(-50%,-50%) scale(0.5);
+  }
+
+  .letter-paper{
+    position:absolute;
+    left:50%;
+    bottom:8%;
+    width:88%;
+    max-width:520px;
+    transform:translate(-50%, 0) scale(0.85);
+    background: var(--papel);
+    border-radius:6px;
+    padding:38px 32px 32px;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.55);
+    z-index:3;
+    opacity:0;
+    transition: transform 1.2s cubic-bezier(.2,.9,.25,1) 0.35s, opacity 0.6s ease 0.35s, bottom 1.2s cubic-bezier(.2,.9,.25,1) 0.35s;
+    text-align:center;
+  }
+  .envelope-wrap.open .letter-paper{
+    bottom: 55%;
+    transform:translate(-50%, 70%) scale(1);
+    opacity:1;
+  }
+
+  .letter-paper p{
+    color:#3a2a20;
+    font-size:17px;
+    line-height:1.7;
+    font-style:italic;
+    margin-bottom:26px;
+  }
+
+  .btn-vino{
+    display:inline-block;
+    padding:12px 30px;
+    background: var(--vino);
+    color:#fbe9e9;
+    border:none;
+    border-radius:30px;
+    font-family: inherit;
+    font-size:15px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    cursor:pointer;
+    box-shadow: 0 8px 20px rgba(110,15,34,0.5);
+    transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+  }
+  .btn-vino:hover{
+    background: var(--vino-oscuro);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(110,15,34,0.6);
+  }
+
+  /* ---------- NIGHT SKY SCREEN ---------- */
+  #sunny-screen{
+    background: radial-gradient(ellipse at 50% -10%, #1b2a52 0%, #0e1638 40%, #060a1f 75%, #030410 100%);
+    overflow:hidden;
+  }
+
+  .moon{
+    position:absolute;
+    top:8%;
+    right:12%;
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 32%, #fdfdf2 0%, #eae7cf 55%, #d8d4b8 100%);
+    box-shadow: 0 0 40px 18px rgba(250,250,220,0.25);
+    z-index:1;
+  }
+
+  #starsField{
+    position:absolute;
+    inset:0;
+    z-index:0;
+  }
+  .star{
+    position:absolute;
+    background:#fff;
+    border-radius:50%;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0.25; transform:scale(0.8); }
+    50%{ opacity:1; transform:scale(1.15); }
+  }
+
+  .shooting-star{
+    position:absolute;
+    width:2px;
+    height:2px;
+    background:#fff;
+    border-radius:50%;
+    box-shadow: 0 0 6px 2px rgba(255,255,255,0.9);
+    opacity:0;
+  }
+  .shooting-star::before{
+    content:"";
+    position:absolute;
+    top:50%;
+    right:0;
+    width:110px;
+    height:1.5px;
+    background: linear-gradient(to left, rgba(255,255,255,0.9), transparent);
+    transform: translateY(-50%);
+  }
+  .ss1{ top:12%; left:-5%; animation: shoot1 7s linear infinite 1s; }
+  .ss2{ top:22%; left:-5%; animation: shoot2 9s linear infinite 4s; }
+  .ss3{ top:6%;  left:-5%; animation: shoot3 6.5s linear infinite 6.5s; }
+
+  @keyframes shoot1{
+    0%{ opacity:0; transform: translate(0,0) rotate(18deg); }
+    3%{ opacity:1; }
+    18%{ opacity:0; transform: translate(480px, 170px) rotate(18deg); }
+    100%{ opacity:0; transform: translate(480px, 170px) rotate(18deg); }
+  }
+  @keyframes shoot2{
+    0%{ opacity:0; transform: translate(0,0) rotate(22deg); }
+    3%{ opacity:1; }
+    16%{ opacity:0; transform: translate(520px, 220px) rotate(22deg); }
+    100%{ opacity:0; transform: translate(520px, 220px) rotate(22deg); }
+  }
+  @keyframes shoot3{
+    0%{ opacity:0; transform: translate(0,0) rotate(14deg); }
+    3%{ opacity:1; }
+    20%{ opacity:0; transform: translate(440px, 130px) rotate(14deg); }
+    100%{ opacity:0; transform: translate(440px, 130px) rotate(14deg); }
+  }
+
+  /* ---------- MAR CRISTALINO A LA LUZ DE LA LUNA ---------- */
+  .sea{
+    position:absolute;
+    bottom:0; left:0;
+    width:100%;
+    height:38%;
+    background: linear-gradient(180deg, #1c3a52 0%, #123049 20%, #0a1f34 50%, #051220 80%, #030a14 100%);
+    overflow:hidden;
+    z-index:1;
+  }
+  .horizon-glow{
+    position:absolute;
+    top:0; left:0;
+    width:100%;
+    height:2px;
+    background: linear-gradient(90deg, transparent, rgba(210,230,245,0.75), transparent);
+    box-shadow: 0 0 16px 3px rgba(200,225,245,0.4);
+  }
+  .moon-reflection{
+    position:absolute;
+    top:0;
+    right:16%;
+    width:110px;
+    height:100%;
+    background: linear-gradient(180deg, rgba(250,250,240,0.55) 0%, rgba(230,238,245,0.22) 45%, transparent 90%);
+    clip-path: polygon(46% 0%, 60% 100%, 40% 100%);
+    filter: blur(1px);
+    animation: shimmerRefl 2.4s ease-in-out infinite;
+    transform-origin: top center;
+  }
+  @keyframes shimmerRefl{
+    0%,100%{ opacity:0.55; transform:scaleX(1) translateX(0); }
+    35%{ opacity:0.85; transform:scaleX(1.15) translateX(-4px); }
+    70%{ opacity:0.65; transform:scaleX(0.9) translateX(4px); }
+  }
+  .water-shimmer{
+    position:absolute;
+    inset:0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.05) 0px,
+      rgba(255,255,255,0.05) 1px,
+      transparent 3px,
+      transparent 9px
+    );
+    animation: shimmer 6s linear infinite;
+    opacity:0.5;
+  }
+  @keyframes shimmer{
+    0%{ background-position-y:0; }
+    100%{ background-position-y:40px; }
+  }
+  .sparkle{
+    position:absolute;
+    background:#eaf6ff;
+    border-radius:50%;
+    box-shadow: 0 0 4px 1px rgba(200,230,255,0.6);
+    animation: twinkle 2s ease-in-out infinite;
+    z-index:2;
+  }
+
+  .caption{
+    position:absolute;
+    bottom:6%;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:5;
+    margin-top:0;
+    color:#dfe9f5;
+    font-style:italic;
+    font-size:16px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    text-align:center;
+    padding:0 20px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- PANTALLA 1: SOBRE -->
+  <div id="envelope-screen" class="screen">
+    <div class="envelope-wrap" id="envelopeWrap">
+      <div class="envelope-body"></div>
+      <div class="flap-top"></div>
+      <div class="seal">&#10084;</div>
+
+      <div class="letter-paper">
+        <p>"Right now i can't be face to face with you like you'd like (i'd like that too) but i can give you this for now baby" <span style="color:#c81e2b;">&#10084;&#65039;</span></p>
+        <button class="btn-vino" id="btnVino">Toca Aqui</button>
+      </div>
+    </div>
+    <div class="hint" id="hintText">Toca el sobre</div>
+  </div>
+
+  <!-- PANTALLA 2: CIELO NOCTURNO CON MAR CRISTALINO A LA LUZ DE LA LUNA -->
+  <div id="sunny-screen" class="screen hidden">
+    <div class="moon"></div>
+    <div id="starsField"></div>
+
+    <div class="shooting-star ss1"></div>
+    <div class="shooting-star ss2"></div>
+    <div class="shooting-star ss3"></div>
+
+    <div class="sea">
+      <div class="horizon-glow"></div>
+      <div class="moon-reflection"></div>
+      <div class="water-shimmer"></div>
+    </div>
+
+    <div class="caption">Un regalo de mi para ti ❤️</div>
+  </div>
+
+<script>
+  const envelopeWrap = document.getElementById('envelopeWrap');
+  const hintText = document.getElementById('hintText');
+  const btnVino = document.getElementById('btnVino');
+  const envelopeScreen = document.getElementById('envelope-screen');
+  const sunnyScreen = document.getElementById('sunny-screen');
+
+  let opened = false;
+  envelopeWrap.addEventListener('click', (e) => {
+    if(opened) return;
+    // evitar que el click en el botón (que aparece dentro) vuelva a disparar esto antes de abrir
+    opened = true;
+    envelopeWrap.classList.add('open');
+    hintText.style.display = 'none';
+  });
+
+  btnVino.addEventListener('click', (e) => {
+    e.stopPropagation();
+    envelopeScreen.classList.add('hidden');
+    sunnyScreen.classList.remove('hidden');
+  });
+
+  // generar estrellas aleatorias en el cielo
+  const starsField = document.getElementById('starsField');
+  const totalStars = 90;
+  for(let i=0; i<totalStars; i++){
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = (Math.random()*2 + 1).toFixed(1);
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+    star.style.top = (Math.random()*80) + '%';
+    star.style.left = (Math.random()*100) + '%';
+    star.style.animationDelay = (Math.random()*3) + 's';
+    star.style.animationDuration = (2 + Math.random()*2.5) + 's';
+    starsField.appendChild(star);
+  }
+  // generar destellos sobre el mar (efecto cristalino)
+  const seaEl = document.querySelector('.sea');
+  const totalSparkles = 40;
+  for(let i=0; i<totalSparkles; i++){
+    const sp = document.createElement('div');
+    sp.className = 'sparkle';
+    const size = (Math.random()*1.6 + 0.6).toFixed(1);
+    sp.style.width = size + 'px';
+    sp.style.height = size + 'px';
+    sp.style.top = (Math.random()*90) + '%';
+    sp.style.left = (Math.random()*100) + '%';
+    sp.style.animationDelay = (Math.random()*2.4) + 's';
+    sp.style.animationDuration = (1.6 + Math.random()*2) + 's';
+    seaEl.appendChild(sp);
+  }
+</script>
+
+</body>
+</html>
